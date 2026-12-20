@@ -57,9 +57,11 @@ $("#btnStart").addEventListener("click", ()=>{
     A:{ nom:$("#a_nom").value.trim(), prenom:$("#a_prenom").value.trim(), classe:$("#a_classe").value.trim(), sexe:$("#a_sexe").value, vma: parseFloat($("#a_vma").value||"0") },
     B:{ nom:$("#b_nom").value.trim(), prenom:$("#b_prenom").value.trim(), classe:$("#b_classe").value.trim(), sexe:$("#b_sexe").value, vma: parseFloat($("#b_vma").value||"0") }
   };
+  CarnetKit.run();
   saveJSON(KEY_RUNNERS, pack);
   saveJSON(KEY_PLAN, plan);
   saveJSON(KEY_RESULTS, []);
   location.href="./run.html";
 });
+CarnetKit.slots(['a','b'].map((x,i)=>({input:`#${x}_prenom`,nom:`#${x}_nom`,classe:`#${x}_classe`,label:'Coureur '+'AB'[i]})));
 renderPlan(); updateButtons();

@@ -194,6 +194,15 @@ function saveSub(){
   partsBuffer.push({ subIndex, target, actual: subPlots, diff, ok });
 }
 
+// Ouverte depuis le carnet EPS : le bilan part dans la fiche de l'élève (ou de chaque membre du groupe).
+function sendToCarnet(rec){
+  const parts=rec.courses.flatMap(c=>c.parts), plots=parts.reduce((n,p)=>n+Number(p.actual||0),0);
+  const metres=Math.round(plots*rec.spacing_m), vitesse=parts.length?Math.round(metres/(parts.length*90)*36)/10:0;
+  CarnetKit.result('Coureur '+rec.runnerKey, `${parts.filter(p=>p.ok).length}/${parts.length} blocs réussis`, {
+    badges:[`VMA ${rec.runner.vma} km/h`, `${metres} m`, `${vitesse} km/h`],
+    details:rec.courses.map((c,i)=>({group:`Course ${i+1}`, label:c.label, value:`${c.blocks_ok}/${c.blocks_total} · plots ${c.parts.map(p=>p.actual+'/'+p.target).join(', ')}`}))
+  });
+}
 function advanceAfterCourse(){
   const results = loadJSON(KEY_RESULTS, []);
   const rkey=currentRunnerKey();
@@ -210,6 +219,7 @@ function advanceAfterCourse(){
     blocks_ok: partsBuffer.filter(p=>p.ok).length
   });
   saveJSON(KEY_RESULTS, results);
+  sendToCarnet(rec);
 
   partsBuffer=[]; subPlots=0;
 
